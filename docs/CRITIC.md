@@ -29,3 +29,16 @@ The critic is the part of Spartan3D that decides what is good enough. A lenient 
 ## The same attitude applies to our own results
 
 WorldBench follows the same rule. A metric that is easy to satisfy gets made stricter before we celebrate the number. For example, wb-v0's flat-vs-slanted roof check is being replaced by ridge direction and eave height in wb-v1.
+
+## Making it work for self-training
+
+A critic this hard is meant to leave the generator one way to score: actually getting better. Two ways it can fail, and the guards against each:
+
+- **Nothing ever passes, so nothing is learned.**
+  - The verdict stays harsh, but the critic also returns a **dense score**: per-defect distances such as pitch error, height error and missing elements.
+  - The policy learns from that dense score; the verdict gates promotion.
+  - The bar rises on a **curriculum** (pass thresholds tighten as pass rates climb), never all at once.
+- **The generator learns to fool the critic** (reward hacking).
+  - **Measured ground truth gets the final say:** a checkpoint is promoted only if **WorldBench** improves, and WorldBench compares against 3D BAG and real photos.
+  - The critic is **frozen** while the generator trains, then retrained on the cases that fooled it.
+  - **Human spot checks** run on a hidden sample every cycle.
