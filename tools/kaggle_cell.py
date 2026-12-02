@@ -80,7 +80,8 @@ env_lines = [
     f"export PIP_CACHE_DIR={WORK}/pip-cache",
     f"export SPARTAN_INPUT={WORK}/input",
     "export PYTHONIOENCODING=utf-8",
-    'export PATH="/usr/local/bin:/opt/conda/bin:$PATH"',
+    # the notebook's own PATH (has /opt/bin/nvidia-smi, CUDA) + common extras
+    f'export PATH="{os.environ.get("PATH", "")}:/usr/local/bin:/opt/conda/bin:$PATH"',
 ]
 # carry the notebook's own environment (CUDA paths, conda) into ssh sessions
 for k in ("LD_LIBRARY_PATH", "CUDA_HOME", "CONDA_PREFIX", "KAGGLE_KERNEL_RUN_TYPE"):
