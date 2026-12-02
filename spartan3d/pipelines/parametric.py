@@ -34,17 +34,27 @@ def load_profile(out_dir: Path) -> dict:
     return base
 
 
-def height_of(tags: dict, prof: dict) -> tuple[float, str]:
+def height_of(tags: dict, prof: dict) -> tuple[float, str, bool]:
+    """-> (height, source, is_eave). A `height` tag is the top of the building; a storey
+    count gives the eave (storeys are counted on the facade, below the roof)."""
     h = parse_length_m(tags.get("height"))
     if h:
-        return h, "height"
+        return h, "height", False
     lv = tags.get("building:levels")
     levels, src = (float(lv), "levels") if lv and lv.replace(".", "", 1).isdigit() else (prof["default_levels"], "profile")
-    h = levels * prof["storey_m"] + prof["ground_floor_extra_m"]
-    roof = prof["roof"]["default"]
-    if roof["type"] != "flat":
-        h += prof.get("roof_extra_levels_if_pitched", 0.0) * prof["storey_m"]
-    return h, src
+    return levels * prof["storey_m"] + prof["ground_floor_extra_m"], src, True
+
+
+def roof_rise(poly, roof: RoofSpec) -> float:
+    if roof.type == "flat":
+        return 0.0
+    import math
+
+    c = np.asarray(poly.minimum_rotated_rectangle.exterior.coords)[:4]
+    l1, l2 = np.linalg.norm(c[1] - c[0]), np.linalg.norm(c[2] - c[1])
+    across = min(l1, l2) if roof.ridge == "long" else max(l1, l2)
+    k = 0.5 if roof.type == "gable" else 1.0
+    return min(math.tan(math.radians(roof.pitch_deg)) * across * k, roof.max_rise_m)
 
 
 def roof_for(poly, tags: dict, prof: dict) -> RoofSpec:
@@ -84,18 +94,19 @@ def run(inputs: PipelineInputs, out_dir: Path) -> None:
     for f in osm.buildings():
         if not f.geom.intersects(clip):
             continue
-        h, src = height_of(f.tags, prof)
+        h, src, is_eave = height_of(f.tags, prof)
         polys = f.geom.geoms if isinstance(f.geom, MultiPolygon) else [f.geom]
         parts = []
         for p in polys:
             if p.area <= 1.0:
                 continue
             roof = roof_for(p, f.tags, prof)
+            top = h + roof_rise(p, roof) if is_eave else h
             try:
-                parts.append(make_building(BuildingSpec(p, h, roof)))
+                parts.append(make_building(BuildingSpec(p, top, roof)))
             except Exception:  # noqa: BLE001 - fall back to a prism, but count it
                 stats["failed"] += 1
-                parts.append(make_building(BuildingSpec(p, h, RoofSpec("flat"))))
+                parts.append(make_building(BuildingSpec(p, top, RoofSpec("flat"))))
             stats["roof"][roof.type] = stats["roof"].get(roof.type, 0) + 1
         if not parts:
             continue

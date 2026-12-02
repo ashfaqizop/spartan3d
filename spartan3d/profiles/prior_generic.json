@@ -10,5 +10,5 @@
     "flat_if_rectangularity_under": 0.7,
     "flat_if_area_over_m2": 600
   },
-  "roof_extra_levels_if_pitched": 0.0
+  "source": "prior"
 }
