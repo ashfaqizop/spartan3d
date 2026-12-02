@@ -153,10 +153,13 @@ def ssh_start(job: Job) -> None:
                                 capture_output=True, text=True, timeout=3600)
             if sc.returncode != 0:
                 raise RuntimeError(f"scp dataset failed: {sc.stderr[-800:]}")
+    import shlex
+
+    inner = shlex.quote(f"{job.cmd}; echo $? > {out}/_rc")  # $? / $VARS expand in the job's shell
     run = (
-        f"cd {R_ROOT}/s3d && rm -f {out}/_rc && "
+        f"cd {R_ROOT}/s3d && rm -f {out}/_rc; "
         f"setsid nohup env SPARTAN_OUT={out}/out SPARTAN_INPUT={R_ROOT}/input HF_HOME={R_ROOT}/hf PYTHONIOENCODING=utf-8 "
-        f"bash -c {json.dumps(job.cmd + '; echo $? > ' + out + '/_rc')} > {out}/log.txt 2>&1 < /dev/null & "
+        f"bash -c {inner} > {out}/log.txt 2>&1 < /dev/null & "
         f"echo S3D_STARTED"
     )
     r = _ssh(run, timeout=120)
