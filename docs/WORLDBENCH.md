@@ -79,6 +79,15 @@ Weights are fixed per benchmark version (`wb-v0`, `wb-v1`, …). Results are nev
 - **RD New conversion:** 3D BAG is in RD New. Converting it needs an explicit Bessel datum shift (`worldbench.task.RD_NEW`). pyproj's default can fall back silently to a transform that is about 110 m off.
 - **3D BAG paging:** the API's `limit` counts CityObjects and `offset` is 1-based, so `worldbench.fetch` pages manually and deduplicates by id.
 
+## Street photos
+
+`worldbench fetch` keeps the newest non-panorama Mapillary photo in each 20 m cell. The photos are split like a checkerboard:
+
+- **`input`:** pipelines may read these, through `PipelineInputs.photos_path`.
+- **`eval`:** held out and used only by the visual metric.
+
+Pipelines never see the photos they are scored against.
+
 ## Anti-overfitting
 
 - A **held-out split** of regions and prompts is run only at milestone checkpoints.

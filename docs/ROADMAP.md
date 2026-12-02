@@ -14,12 +14,12 @@
 
 - [x] Repo, licence, architecture, model stack, WorldBench spec, compute plan
 - [x] WorldBench task `eu-ams-jordaan-01`: OSM extract + 3D BAG ground truth (528 buildings, LoD2.2)
-- [ ] Mapillary image list (needs `MAPILLARY_TOKEN`)
+- [x] Mapillary photos: 135 street photos (newest per 20 m cell), checkerboard split 69 input / 66 held-out eval
 - [x] `stripped` input variant (no height/levels/roof tags): baseline **0.441**
 - [x] `worldbench` runner, hard metrics (mesh validity, UVs, budget, scale) and accuracy (IoU, height, roof)
 - [x] `extrude` baseline: **0.620**
 - [ ] Godot import check, render-based visual metric
 - [ ] Job queue and `local`/`kaggle` backends
-- [ ] HF Hub org/repos for checkpoints and datasets
+- [x] HF Hub private repos: `ashfqizop/spartan3d-checkpoints` (model), `ashfqizop/spartan3d-data` (dataset)
 - [x] TRC application submitted
 - [x] Blender 4.5.17 LTS headless (portable, `.tools/`) + `spartan3d.render` clay views (top + 4 obliques)

@@ -17,7 +17,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-compute = ["kaggle>=1.7", "six"]
+compute = ["kaggle>=1.7", "six", "huggingface_hub>=0.30"]
 
 [build-system]
 requires = ["setuptools>=69"]

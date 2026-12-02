@@ -20,6 +20,7 @@ def run_pipeline(name: str, task: Task) -> None:
         local_crs=task.local_crs,
         local_bounds=task.local_bounds(),
         budgets=task.raw.get("budgets", {}),
+        photos_path=task.photo_input(),
     )
     out = task.run_dir(name)
     t0 = time.time()

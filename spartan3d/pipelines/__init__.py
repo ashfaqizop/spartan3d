@@ -25,6 +25,7 @@ class PipelineInputs:
     local_crs: str
     local_bounds: tuple[float, float, float, float]
     budgets: dict
+    photos_path: Path | None = None  # mapillary.input.json: x/y/heading in the local frame + image path
 
 
 def get(name: str):

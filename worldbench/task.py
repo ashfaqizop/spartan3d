@@ -83,6 +83,17 @@ class Task:
             out.write_text(json.dumps(d), encoding="utf-8")
         return out
 
+    def photo_input(self) -> Path | None:
+        """Street photos the pipeline may read: the `input` split only (eval is held out)."""
+        src = self.data_dir / "mapillary.json"
+        if not src.exists():
+            return None
+        out = self.data_dir / "mapillary.input.json"
+        d = json.loads(src.read_text(encoding="utf-8"))
+        imgs = [dict(i, path=str(self.data_dir / "mapillary" / f"{i['id']}.jpg")) for i in d["images"] if i["split"] == "input"]
+        out.write_text(json.dumps({"source": d["source"], "images": imgs}, indent=1), encoding="utf-8")
+        return out
+
     def run_dir(self, pipeline: str) -> Path:
         d = RUNS_DIR / pipeline / self.id
         d.mkdir(parents=True, exist_ok=True)
