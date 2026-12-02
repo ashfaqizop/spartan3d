@@ -39,6 +39,16 @@ def score_run(name: str, task: Task) -> dict:
     out = task.run_dir(name)
     gt = json.loads((task.data_dir / "gt.json").read_text(encoding="utf-8"))
     res = score(load_pack(out / "pack.glb"), gt, task.raw.get("budgets", {}))
+    try:
+        from .godot_check import check_pack
+
+        g = check_pack(out / "pack.glb")
+    except FileNotFoundError as e:  # Godot not installed: report, don't fail the run
+        g = {"ok": None, "why": str(e)}
+    res["engine_import"] = g
+    if g.get("ok") is False:  # pack-level hard check: a pack that won't import scores 0
+        res["hard_pass_rate"] = 0.0
+        res["score_partial"] = 0.0
     timing = out / "timing.json"
     res.update({"pipeline": name, "task": task.id, "git": _git_rev(), "time": time.strftime("%Y-%m-%dT%H:%M:%S")})
     if timing.exists():
@@ -51,6 +61,6 @@ def score_run(name: str, task: Task) -> dict:
     print(
         f"score_partial={res['score_partial']:.4f}  hard_pass={res['hard_pass_rate']:.3f}  "
         f"IoU={d['footprint_iou']:.3f}  height={d['height_score']:.3f} (MAE {d['height_mae_m_matched']} m)  "
-        f"roof={d['roof_acc']:.3f}  matched {d['matched']}/{d['gt_buildings']}"
+        f"roof={d['roof_acc']:.3f}  matched {d['matched']}/{d['gt_buildings']}  godot={res['engine_import'].get('ok')}"
     )
     return res

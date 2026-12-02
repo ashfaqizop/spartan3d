@@ -35,3 +35,20 @@ Spartan3D is trained and run only on free compute, over a long time. Every job m
 | Inference of a 32B model at 4-bit | Across 2× T4 |
 | Hunyuan3D 2.1 shape generation | About 10 GB: yes |
 | Hunyuan3D 2.1 PBR paint | About 21 GB: no. Use TRC/other, or the lighter repaint path |
+
+## Using the job queue
+
+```bash
+python -m spartan3d.jobs submit jobs/smoke-gpu.json   # pins the current commit (push first!)
+python -m spartan3d.jobs tick                         # start pending jobs / poll running ones
+python -m spartan3d.jobs status
+python -m spartan3d.jobs budget                       # GPU-hours used this ISO week per pool
+```
+
+Kaggle jobs:
+1. clone the **public** repo at the pinned commit;
+2. `pip install -e` it;
+3. run `cmd` with `SPARTAN_OUT=/kaggle/working/out`.
+
+`tick` downloads the outputs to `queue/out/<id>/`. No secrets are sent to Kaggle. Set `accelerator` to `NvidiaTeslaT4` (2× T4) or `TpuV5E8`.
+

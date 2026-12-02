@@ -18,8 +18,9 @@
 - [x] `stripped` input variant (no height/levels/roof tags): baseline **0.441**
 - [x] `worldbench` runner, hard metrics (mesh validity, UVs, budget, scale) and accuracy (IoU, height, roof)
 - [x] `extrude` baseline: **0.620**
-- [ ] Godot import check, render-based visual metric
-- [ ] Job queue and `local`/`kaggle` backends
+- [x] Godot 4.7.2 headless import check (pack-level hard check)
+- [ ] Render-based visual metric (street views at held-out photo poses vs eval photos)
+- [x] Job queue: `local` + `kaggle` backends (kernel push → poll → pull), retries, weekly GPU-hour ledger; verified on Kaggle 2× T4
 - [x] HF Hub private repos: `ashfqizop/spartan3d-checkpoints` (model), `ashfqizop/spartan3d-data` (dataset)
 - [x] TRC application submitted
 - [x] Blender 4.5.17 LTS headless (portable, `.tools/`) + `spartan3d.render` clay views (top + 4 obliques)
