@@ -119,6 +119,7 @@ SSH_OPTS = ["-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ServerAlive
 
 
 def _ssh(cmd: str, timeout: int = 600) -> subprocess.CompletedProcess:
+    cmd = f"[ -f /root/.s3d_env ] && . /root/.s3d_env; {cmd}"
     return subprocess.run(["ssh", *SSH_OPTS, SSH_HOST, cmd], capture_output=True, text=True,
                           encoding="utf-8", errors="replace", timeout=timeout)
 
