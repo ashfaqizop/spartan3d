@@ -34,14 +34,21 @@ def load_profile(out_dir: Path) -> dict:
     return base
 
 
-def height_of(tags: dict, prof: dict) -> tuple[float, str, bool]:
+def height_of(tags: dict, prof: dict, osm_id: str | None = None) -> tuple[float, str, bool]:
     """-> (height, source, is_eave). A `height` tag is the top of the building; a storey
-    count gives the eave (storeys are counted on the facade, below the roof)."""
+    count gives the eave (storeys are counted on the facade, below the roof).
+    Priority: height tag > building:levels tag > per-building evidence (photos) > profile default."""
     h = parse_length_m(tags.get("height"))
     if h:
         return h, "height", False
     lv = tags.get("building:levels")
-    levels, src = (float(lv), "levels") if lv and lv.replace(".", "", 1).isdigit() else (prof["default_levels"], "profile")
+    ev = prof.get("buildings", {}).get(osm_id or "", {})
+    if lv and lv.replace(".", "", 1).isdigit():
+        levels, src = float(lv), "levels"
+    elif ev.get("levels"):
+        levels, src = float(ev["levels"]), "photos"
+    else:
+        levels, src = prof["default_levels"], "profile"
     return levels * prof["storey_m"] + prof["ground_floor_extra_m"], src, True
 
 
@@ -94,7 +101,7 @@ def run(inputs: PipelineInputs, out_dir: Path) -> None:
     for f in osm.buildings():
         if not f.geom.intersects(clip):
             continue
-        h, src, is_eave = height_of(f.tags, prof)
+        h, src, is_eave = height_of(f.tags, prof, f.osm_id)
         polys = f.geom.geoms if isinstance(f.geom, MultiPolygon) else [f.geom]
         parts = []
         for p in polys:
