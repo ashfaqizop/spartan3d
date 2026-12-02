@@ -1,0 +1,36 @@
+{
+  "id": "eu-ams-jordaan-01-stripped",
+  "benchmark": "wb-v0",
+  "type": "region",
+  "split": "dev",
+  "title": "Amsterdam, Jordaan: canal block (stripped: no height/levels/roof tags)",
+  "bbox_wgs84": {
+    "south": 52.374,
+    "west": 4.88,
+    "north": 52.3768,
+    "east": 4.8846
+  },
+  "inputs": {
+    "osm": "extract from Geofabrik noord-holland-latest.osm.pbf, clipped to bbox",
+    "prompt": "A game-ready, realistic Amsterdam canal neighbourhood at street level.",
+    "strip_tags": [
+      "height",
+      "min_height",
+      "building:levels",
+      "building:min_level",
+      "roof:*",
+      "building:height",
+      "est_height"
+    ]
+  },
+  "ground_truth": {
+    "buildings_3d": "3D BAG LoD2.2 (CityJSON), tiles covering bbox",
+    "street_photos": "Mapillary images inside bbox, with camera pose, capped at 300"
+  },
+  "budgets": {
+    "lod0_tris_per_building": 20000,
+    "texel_density_px_per_m": 512,
+    "max_gpu_hours": 8
+  },
+  "data_from": "eu-ams-jordaan-01"
+}

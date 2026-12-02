@@ -16,7 +16,7 @@ def run_pipeline(name: str, task: Task) -> None:
     inputs = PipelineInputs(
         task_id=task.id,
         prompt=task.raw["inputs"]["prompt"],
-        osm_path=task.data_dir / "osm.json",
+        osm_path=task.osm_input(),
         local_crs=task.local_crs,
         local_bounds=task.local_bounds(),
         budgets=task.raw.get("budgets", {}),

@@ -67,10 +67,11 @@ Weights are fixed per benchmark version (`wb-v0`, `wb-v1`, …). Results are nev
 | Pipeline | Task | score_partial | hard pass | footprint IoU | height (MAE) | roof acc |
 |---|---|---|---|---|---|---|
 | `extrude` (no AI) | eu-ams-jordaan-01 | **0.620** | 1.000 | 0.948 | 0.878 (0.74 m) | 0.034 |
+| `extrude` (no AI) | eu-ams-jordaan-01-stripped | **0.441** | 1.000 | 0.948 | 0.340 (4.13 m) | 0.034 |
 
 ### Notes
 
-- **Heights in Dutch OSM are mostly imported** from official data (483 of 539 buildings carry a `height` tag), so height is nearly free on this task. A `stripped` input variant that removes `height`, `building:levels` and `roof:*` tags will test whether a model can infer them.
+- **Heights in Dutch OSM are mostly imported** from official data (483 of 539 buildings carry a `height` tag), so height is nearly free on this task. The `-stripped` variant removes `height`, `building:levels` and `roof:*` tags, to test whether a model can infer them.
 - **Roofs are the main gap.** 507 of 528 ground-truth buildings have slanted roofs; the flat-box baseline scores 3%.
 
 ## Implementation notes

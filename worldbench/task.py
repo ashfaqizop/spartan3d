@@ -61,9 +61,27 @@ class Task:
 
     @property
     def data_dir(self) -> Path:
-        d = DATA_DIR / self.raw["benchmark"] / self.id
+        d = DATA_DIR / self.raw["benchmark"] / self.raw.get("data_from", self.id)
         d.mkdir(parents=True, exist_ok=True)
         return d
+
+    def osm_input(self) -> Path:
+        """OSM file the pipeline is allowed to read (variant-aware)."""
+        src = self.data_dir / "osm.json"
+        strip = self.raw.get("inputs", {}).get("strip_tags")
+        if not strip:
+            return src
+        out = self.data_dir / f"osm.{self.id}.json"
+        if not out.exists() or out.stat().st_mtime < src.stat().st_mtime:
+            d = json.loads(src.read_text(encoding="utf-8"))
+            prefixes = tuple(t[:-1] for t in strip if t.endswith("*"))
+            exact = {t for t in strip if not t.endswith("*")}
+            for e in d["elements"]:
+                tags = e.get("tags")
+                if tags:
+                    e["tags"] = {k: v for k, v in tags.items() if k not in exact and not k.startswith(prefixes)}
+            out.write_text(json.dumps(d), encoding="utf-8")
+        return out
 
     def run_dir(self, pipeline: str) -> Path:
         d = RUNS_DIR / pipeline / self.id
