@@ -1,0 +1,10 @@
+{
+  "id": "vlm-ams-jordaan",
+  "cmd": "python -m spartan3d.grounding.vlm_photos --images /kaggle/input",
+  "backend": ["kaggle"],
+  "accelerator": "NvidiaTeslaT4",
+  "est_hours": 0.75,
+  "max_attempts": 1,
+  "pip": ["transformers>=4.51", "accelerate>=1.0"],
+  "datasets": ["ashfaqizop/s3d-wb-ams-jordaan-input"]
+}

@@ -73,7 +73,7 @@ def kaggle_push(job: Job) -> None:
         "enable_gpu": job.accelerator not in ("none",) and not job.accelerator.lower().startswith("tpu"),
         "enable_tpu": job.accelerator.lower().startswith("tpu"),
         "enable_internet": True,
-        "dataset_sources": [],
+        "dataset_sources": list(job.datasets),
         "competition_sources": [],
         "kernel_sources": [],
     }

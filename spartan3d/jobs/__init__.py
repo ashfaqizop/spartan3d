@@ -11,7 +11,8 @@ its own checkpoints (HF Hub) and write results only to $SPARTAN_OUT.
       "est_hours": 0.1,                      # used by the budget check
       "max_attempts": 3,
       "git_ref": "HEAD",                     # commit the remote clones (resolved at submit time)
-      "pip": []                              # extra pip packages for the remote
+      "pip": [],                             # extra pip packages for the remote
+      "datasets": ["user/slug"]              # kaggle datasets mounted read-only at /kaggle/input/<slug>
     }
 
 State lives in queue/{pending,running,done,failed}/<id>.json (git-ignored);
@@ -45,6 +46,7 @@ class Job:
     max_attempts: int = 3
     git_ref: str = "HEAD"
     pip: list[str] = field(default_factory=list)
+    datasets: list[str] = field(default_factory=list)  # kaggle dataset refs mounted at /kaggle/input/<slug>/
     attempts: int = 0
     state: str = "pending"
     history: list[dict] = field(default_factory=list)
