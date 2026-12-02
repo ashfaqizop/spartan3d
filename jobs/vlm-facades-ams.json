@@ -1,0 +1,10 @@
+{
+  "id": "vlm-facades-ams",
+  "cmd": "python -m spartan3d.grounding.vlm_facades --crops $SPARTAN_INPUT/s3d-wb-ams-jordaan-facades",
+  "backend": ["ssh", "kaggle"],
+  "accelerator": "NvidiaTeslaT4",
+  "est_hours": 0.4,
+  "max_attempts": 2,
+  "pip": ["transformers>=4.51", "accelerate>=1.0"],
+  "datasets": ["ashfaqizop/s3d-wb-ams-jordaan-facades"]
+}
