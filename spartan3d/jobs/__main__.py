@@ -20,17 +20,25 @@ from . import backends as B
 def tick() -> None:
     # 1) poll running remote jobs
     for job in jobs("running"):
-        if job.remote.get("backend") != "kaggle":
-            continue
-        st = B.kaggle_status(job)
-        if st in ("complete", "error", "cancel"):
-            state, why = B.kaggle_collect(job, st)
-            _finish(job, "kaggle", state, why)
-        else:
-            print(f"{job.id}: kaggle {st}")
+        be = job.remote.get("backend")
+        if be == "kaggle":
+            st = B.kaggle_status(job)
+            if st in ("complete", "error", "cancel"):
+                _finish(job, "kaggle", *B.kaggle_collect(job, st))
+            else:
+                print(f"{job.id}: kaggle {st}")
+        elif be == "ssh":
+            st = B.ssh_status(job)
+            if st in ("complete", "error"):
+                _finish(job, "ssh", *B.ssh_collect(job, st))
+            else:
+                print(f"{job.id}: ssh {st}")
     # 2) start pending jobs on the first affordable backend
     for job in jobs("pending"):
         for be in job.backend:
+            if be == "ssh" and not B.ssh_alive():
+                print(f"{job.id}: no live ssh session, trying next")
+                continue
             if not can_afford(job, be):
                 print(f"{job.id}: {be} over weekly budget, trying next")
                 continue
@@ -42,6 +50,12 @@ def tick() -> None:
                 if be == "local":
                     state, why = B.run_local(job)
                     _finish(job, "local", state, why)
+                elif be == "ssh":
+                    if not B.ssh_alive():
+                        raise ConnectionError("no live ssh session")
+                    B.ssh_start(job)
+                    save(job)
+                    print(f"{job.id}: started on live session {B.SSH_HOST}")
                 elif be == "kaggle":
                     B.kaggle_push(job)
                     save(job)

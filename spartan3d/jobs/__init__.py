@@ -63,7 +63,7 @@ class Job:
         return d
 
     def pool(self, backend: str) -> str:
-        if backend == "kaggle":
+        if backend in ("kaggle", "ssh"):  # an ssh session is a Kaggle session: same quota
             return "kaggle:tpu" if self.accelerator.lower().startswith("tpu") else ("kaggle:gpu" if self.accelerator != "none" else "kaggle:cpu")
         return f"{backend}:cpu"
 

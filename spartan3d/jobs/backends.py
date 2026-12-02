@@ -48,7 +48,7 @@ def sh(c):
     subprocess.run(c, shell=True, check=True)
 sh("git clone --filter=blob:none {repo} /kaggle/tmp/s3d && cd /kaggle/tmp/s3d && git checkout -q {ref}")
 sh("pip install -q -e /kaggle/tmp/s3d {pip}")
-env = dict(os.environ, SPARTAN_OUT=OUT, PYTHONIOENCODING="utf-8")
+env = dict(os.environ, SPARTAN_OUT=OUT, SPARTAN_INPUT="/kaggle/input", PYTHONIOENCODING="utf-8")
 r = subprocess.run({cmd!r}, shell=True, cwd="/kaggle/tmp/s3d", env=env)
 json.dump({{"returncode": r.returncode, "wall_s": time.time() - t0}}, open(OUT + "/_job.json", "w"))
 sys.exit(r.returncode)
@@ -106,3 +106,78 @@ def kaggle_collect(job: Job, status: str) -> tuple[str, str]:
     if status == "complete" and meta_p and json.loads(meta_p.read_text())["returncode"] == 0:
         return "done", ""
     return "failed", f"kaggle status {status}"
+
+
+# ------------------------------------------------------------------ ssh (live Kaggle session)
+# Uses an already-running interactive session reachable as `ssh $SPARTAN_SSH_HOST`
+# (default alias "kaggle"). No queue, warm caches (pip, HF weights in /kaggle/tmp/hf).
+# Datasets are copied from queue/datasets/<slug>/ to /kaggle/tmp/input/<slug>/ once.
+
+SSH_HOST = os.environ.get("SPARTAN_SSH_HOST", "kaggle")
+R_ROOT = "/kaggle/tmp"
+SSH_OPTS = ["-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ServerAliveInterval=30"]
+
+
+def _ssh(cmd: str, timeout: int = 600) -> subprocess.CompletedProcess:
+    return subprocess.run(["ssh", *SSH_OPTS, SSH_HOST, cmd], capture_output=True, text=True,
+                          encoding="utf-8", errors="replace", timeout=timeout)
+
+
+def ssh_alive() -> bool:
+    try:
+        r = _ssh("nvidia-smi -L >/dev/null 2>&1 && echo S3D_OK", timeout=40)
+        return "S3D_OK" in r.stdout
+    except (subprocess.TimeoutExpired, OSError):
+        return False
+
+
+def ssh_start(job: Job) -> None:
+    out = f"{R_ROOT}/jobs/{job.id}"
+    setup = (
+        f"set -e; mkdir -p {R_ROOT}/input {R_ROOT}/hf {out}; "
+        f"[ -d {R_ROOT}/s3d/.git ] || git clone -q {REPO_URL} {R_ROOT}/s3d; "
+        f"cd {R_ROOT}/s3d && git fetch -q origin && git checkout -q {job.git_ref} && "
+        f"pip install -q -e . {' '.join(job.pip)}"
+    )
+    r = _ssh(setup, timeout=1800)
+    if r.returncode != 0:
+        raise RuntimeError(f"ssh setup failed: {r.stdout[-1500:]}\n{r.stderr[-1500:]}")
+    for ref in job.datasets:
+        slug = ref.split("/")[-1]
+        local = ROOT / "queue" / "datasets" / slug
+        if not local.exists():
+            raise FileNotFoundError(f"dataset {ref} not staged locally at {local}")
+        if "S3D_HAVE" not in _ssh(f"test -d {R_ROOT}/input/{slug} && echo S3D_HAVE", timeout=60).stdout:
+            sc = subprocess.run(["scp", "-r", "-q", *SSH_OPTS, str(local), f"{SSH_HOST}:{R_ROOT}/input/{slug}"],
+                                capture_output=True, text=True, timeout=3600)
+            if sc.returncode != 0:
+                raise RuntimeError(f"scp dataset failed: {sc.stderr[-800:]}")
+    run = (
+        f"cd {R_ROOT}/s3d && rm -f {out}/_rc && "
+        f"setsid nohup env SPARTAN_OUT={out}/out SPARTAN_INPUT={R_ROOT}/input HF_HOME={R_ROOT}/hf PYTHONIOENCODING=utf-8 "
+        f"bash -c {json.dumps(job.cmd + '; echo $? > ' + out + '/_rc')} > {out}/log.txt 2>&1 < /dev/null & "
+        f"echo S3D_STARTED"
+    )
+    r = _ssh(run, timeout=120)
+    if "S3D_STARTED" not in r.stdout:
+        raise RuntimeError(f"ssh start failed: {r.stdout}\n{r.stderr}")
+    job.remote = {"backend": "ssh", "host": SSH_HOST, "dir": out, "pushed_at": time.time()}
+
+
+def ssh_status(job: Job) -> str:
+    try:
+        r = _ssh(f"cat {job.remote['dir']}/_rc 2>/dev/null || echo S3D_RUNNING; tail -n 2 {job.remote['dir']}/log.txt", timeout=60)
+    except subprocess.TimeoutExpired:
+        return "unreachable"
+    if r.returncode != 0 and not r.stdout:
+        return "unreachable"
+    first = r.stdout.strip().splitlines()[0] if r.stdout.strip() else ""
+    return "running" if first == "S3D_RUNNING" else ("complete" if first == "0" else "error")
+
+
+def ssh_collect(job: Job, status: str) -> tuple[str, str]:
+    dst = job.out_dir
+    subprocess.run(["scp", "-r", "-q", *SSH_OPTS, f"{SSH_HOST}:{job.remote['dir']}/out", f"{SSH_HOST}:{job.remote['dir']}/log.txt", str(dst)],
+                   capture_output=True, text=True, timeout=3600)
+    ledger_add(job, "kaggle", (time.time() - job.remote["pushed_at"]) / 3600)  # same GPU quota as batch
+    return ("done", "") if status == "complete" else ("failed", f"ssh job {status}")
