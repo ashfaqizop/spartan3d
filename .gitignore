@@ -10,3 +10,4 @@ __pycache__/
 /cache/
 worldbench/results/
 *.blend1
+*.egg-info/
