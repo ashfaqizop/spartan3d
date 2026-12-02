@@ -12,3 +12,4 @@ worldbench/results/
 *.blend1
 *.egg-info/
 /.tools/
+/queue/

@@ -1,0 +1,1 @@
+{"id": "smoke-gpu", "cmd": "python -m spartan3d.jobs.smoke", "backend": ["kaggle"], "accelerator": "NvidiaTeslaT4", "est_hours": 0.1, "max_attempts": 1}

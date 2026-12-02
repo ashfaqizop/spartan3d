@@ -1,0 +1,1 @@
+{"id": "smoke-local", "cmd": "python -m spartan3d.jobs.smoke", "backend": ["local"], "est_hours": 0.01}
