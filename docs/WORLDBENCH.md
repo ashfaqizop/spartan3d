@@ -73,8 +73,15 @@ Weights are fixed per benchmark version (`wb-v0`, `wb-v1`, …). Results are nev
 |---|---|---|---|---|---|---|---|---|
 | `extrude` (no AI) | eu-ams-jordaan-01 | **0.681** | 1.000 | 0.948 | 0.878 (0.74 m) | 0.034 | 0.787 | ✓ |
 | `extrude` (no AI) | eu-ams-jordaan-01-stripped | **0.539** | 1.000 | 0.948 | 0.340 (4.13 m) | 0.034 | 0.711 | ✓ |
+| `parametric` + generic prior | eu-ams-jordaan-01 | **0.852** | 1.000 | 0.948 | 0.877 (0.75 m) | 0.862 | 0.775 | ✓ |
+| `parametric` + generic prior | eu-ams-jordaan-01-stripped | **0.698** | 1.000 | 0.948 | 0.322 (4.30 m) | 0.866 | 0.673 | ✓ |
 
 ### Notes
+
+- **wb-v0 roof accuracy is coarse.** It only checks flat vs slanted, so any gable passes. **wb-v1** will add:
+  - ridge orientation;
+  - eave-height error (3D BAG `b3_h_dak_min`);
+  - a per-building roof-surface distance against LoD2.2.
 
 - **Heights in Dutch OSM are mostly imported** from official data (483 of 539 buildings carry a `height` tag), so height is nearly free on this task. The `-stripped` variant removes `height`, `building:levels` and `roof:*` tags, to test whether a model can infer them.
 - **Roofs are the main gap.** 507 of 528 ground-truth buildings have slanted roofs; the flat-box baseline scores 3%.

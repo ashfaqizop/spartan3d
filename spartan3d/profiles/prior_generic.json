@@ -1,0 +1,14 @@
+{
+  "name": "prior_generic",
+  "note": "World prior with NO regional knowledge. Used when grounding has not run. Every regional profile overrides these keys.",
+  "storey_m": 3.1,
+  "ground_floor_extra_m": 0.5,
+  "default_levels": 3,
+  "roof": {
+    "default": {"type": "gable", "pitch_deg": 40, "ridge": "long"},
+    "flat_if_short_side_over_m": 14,
+    "flat_if_rectangularity_under": 0.7,
+    "flat_if_area_over_m2": 600
+  },
+  "roof_extra_levels_if_pitched": 0.0
+}

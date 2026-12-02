@@ -59,13 +59,20 @@ def roof_type(m: trimesh.Trimesh) -> str:
     return "flat" if flat >= FLAT_AREA_FRAC else "slanted"
 
 
+def _closed(m: trimesh.Trimesh) -> bool:
+    """Watertight on positions only: UV seams legitimately split vertices."""
+    g = trimesh.Trimesh(vertices=m.vertices.copy(), faces=m.faces.copy(), process=False)
+    g.merge_vertices(merge_tex=True, merge_norm=True, digits_vertex=4)
+    return bool(g.is_watertight)
+
+
 def hard_checks(a: Asset, budgets: dict) -> dict:
     m = a.mesh
     degenerate = int((m.area_faces < 1e-8).sum())
     uv = getattr(m.visual, "uv", None)
     h = float(m.vertices[:, 2].max() - m.vertices[:, 2].min()) if len(m.vertices) else 0.0
     checks = {
-        "valid_mesh": bool(m.is_watertight and degenerate == 0),
+        "valid_mesh": bool(_closed(m) and degenerate == 0),
         "has_uv": uv is not None and len(uv) == len(m.vertices),
         "budget": len(m.faces) <= budgets.get("lod0_tris_per_building", 20000),
         "scale": a.kind != "building" or (2.0 <= h <= 200.0),
