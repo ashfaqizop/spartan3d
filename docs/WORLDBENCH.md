@@ -74,9 +74,18 @@ Weights are fixed per benchmark version (`wb-v0`, `wb-v1`, …). Results are nev
 | `extrude` (no AI) | eu-ams-jordaan-01 | **0.681** | 1.000 | 0.948 | 0.878 (0.74 m) | 0.034 | 0.787 | ✓ |
 | `extrude` (no AI) | eu-ams-jordaan-01-stripped | **0.539** | 1.000 | 0.948 | 0.340 (4.13 m) | 0.034 | 0.711 | ✓ |
 | `parametric` + generic prior | eu-ams-jordaan-01 | **0.852** | 1.000 | 0.948 | 0.877 (0.75 m) | 0.862 | 0.775 | ✓ |
-| `parametric` + generic prior | eu-ams-jordaan-01-stripped | **0.698** | 1.000 | 0.948 | 0.322 (4.30 m) | 0.866 | 0.673 | ✓ |
+| `parametric` + generic prior | eu-ams-jordaan-01-stripped | 0.698 | 1.000 | 0.948 | 0.322 (4.30 m) | 0.866 | 0.673 | ✓ |
+| `parametric` + generic prior (eave fix) | eu-ams-jordaan-01-stripped | **0.746** | 1.000 | 0.948 | 0.482 (2.97 m) | 0.866 | 0.713 | ✓ |
+| `parametric` + VLM region profile | eu-ams-jordaan-01 | 0.854 | 1.000 | 0.948 | 0.882 (0.71 m) | 0.862 | 0.778 | ✓ |
+| `parametric` + VLM region profile | eu-ams-jordaan-01-stripped | 0.733 ✗ | 1.000 | 0.948 | 0.435 (3.36 m) | 0.866 | 0.704 | ✓ |
 
 ### Notes
+
+- **Negative result: region-level VLM profile** (Qwen2.5-VL-7B, 69 street photos).
+  - The model anchored on the example answers: "3 storeys" 52/69, "5 buildings visible" 42/69, confidence always 0.8–0.9.
+  - Roof pitch was not visible in 38/69 photos, so its "low pitch" vote lowered the roofs.
+  - Result: noise on the normal task, **−0.013 on stripped**.
+  - Next: per-building facade crops (projected from pose + footprint) with counting questions; pitch from world knowledge and web research, not street photos; a larger VLM.
 
 - **wb-v0 roof accuracy is coarse.** It only checks flat vs slanted, so any gable passes. **wb-v1** will add:
   - ridge orientation;

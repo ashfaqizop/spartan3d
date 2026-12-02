@@ -1,0 +1,128 @@
+{
+ "name": "ams-jordaan-vlm",
+ "source": "vlm_photos",
+ "evidence": {
+  "photos": 69,
+  "usable": 69,
+  "storeys": {
+   "n": 69,
+   "median": 3,
+   "p25_p75": [
+    3.0,
+    3.0
+   ]
+  },
+  "roofs": {
+   "gable": 25,
+   "hip": 4,
+   "flat": 10
+  },
+  "pitch": {
+   "low": 14,
+   "steep": 3,
+   "medium": 6
+  },
+  "gable_types": {
+   "triangular": 24,
+   "step": 1,
+   "bell": 1
+  },
+  "facade_materials": {
+   "brick": 69,
+   "plaster": 40,
+   "glass": 21,
+   "wood": 17,
+   "stone": 12,
+   "concrete": 3,
+   "metal": 1
+  },
+  "facade_colours": {
+   "brown": 69,
+   "white": 66,
+   "red": 14,
+   "green": 11,
+   "gray": 9,
+   "blue": 7,
+   "black": 4,
+   "yellow": 1
+  },
+  "window_style": {
+   "sash_tall": 55,
+   "shopfront": 13,
+   "modern_large": 1
+  },
+  "ground_floor_use": {
+   "shops": 56,
+   "residential": 13
+  },
+  "street_furniture": {
+   "tree": 52,
+   "bicycle": 48,
+   "street_lamp": 43,
+   "parked_car": 26,
+   "sign": 26,
+   "bollard": 20,
+   "bench": 17,
+   "bin": 13
+  },
+  "street_surface": {
+   "brick": 61,
+   "asphalt": 4,
+   "concrete": 4
+  }
+ },
+ "default_levels": 3,
+ "roof": {
+  "default": {
+   "type": "gable",
+   "pitch_deg": 25,
+   "ridge": "long"
+  }
+ },
+ "style": {
+  "gable_types": [
+   "triangular",
+   "step",
+   "bell"
+  ],
+  "facade_materials": [
+   "brick",
+   "plaster",
+   "glass",
+   "wood",
+   "stone",
+   "concrete"
+  ],
+  "facade_colours": [
+   "brown",
+   "white",
+   "red",
+   "green",
+   "gray",
+   "blue"
+  ],
+  "window_style": [
+   "sash_tall",
+   "shopfront",
+   "modern_large"
+  ],
+  "ground_floor_use": [
+   "shops",
+   "residential"
+  ],
+  "street_furniture": [
+   "tree",
+   "bicycle",
+   "street_lamp",
+   "parked_car",
+   "sign",
+   "bollard"
+  ],
+  "street_surface": [
+   "brick",
+   "asphalt",
+   "concrete"
+  ],
+  "windows_per_floor": 3
+ }
+}
