@@ -16,6 +16,9 @@ dependencies = [
   "mapbox-earcut>=1.0",
 ]
 
+[project.optional-dependencies]
+compute = ["kaggle>=1.7", "six"]
+
 [build-system]
 requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"

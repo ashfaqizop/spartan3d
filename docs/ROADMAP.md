@@ -22,4 +22,4 @@
 - [ ] Job queue and `local`/`kaggle` backends
 - [ ] HF Hub org/repos for checkpoints and datasets
 - [x] TRC application submitted
-- [ ] Blender 4.x headless installed locally (CPU)
+- [x] Blender 4.5.17 LTS headless (portable, `.tools/`) + `spartan3d.render` clay views (top + 4 obliques)

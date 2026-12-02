@@ -11,3 +11,4 @@ __pycache__/
 worldbench/results/
 *.blend1
 *.egg-info/
+/.tools/
