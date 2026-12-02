@@ -82,6 +82,8 @@ A tileable PBR generator: a fine-tuned image LoRA, followed by intrinsic decompo
 
 ## 4. Critic
 
+The critic is **hard-minded by design**: rejection is the default, there is no top grade, and every verdict lists improvements. See [CRITIC.md](CRITIC.md).
+
 For each asset:
 - Render 8 views plus a clay view and a UV-checker view.
 - Hard checks:

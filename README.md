@@ -104,7 +104,7 @@ The no-AI `extrude` baseline is the floor that every model has to beat. Full spe
 | ⏳ | **5: Full packs** | One-shot district pack from a `.pbf` |
 | ⏳ | **6+: Flywheel** | Self-improvement loop, more regions, interiors, characters |
 
-Full roadmap: [docs/ROADMAP.md](docs/ROADMAP.md) · Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Free compute: [docs/COMPUTE.md](docs/COMPUTE.md)
+Full roadmap: [docs/ROADMAP.md](docs/ROADMAP.md) · Critic: [docs/CRITIC.md](docs/CRITIC.md) · Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Free compute: [docs/COMPUTE.md](docs/COMPUTE.md)
 
 <img src="assets/readme/divider.svg" width="100%" alt="">
 
