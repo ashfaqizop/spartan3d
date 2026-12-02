@@ -1,0 +1,21 @@
+# Roadmap
+
+| Phase | Goal | Exit criterion |
+|---|---|---|
+| **0: Foundations** | Repo, WorldBench `wb-v0` (Amsterdam), free-compute job queue, TRC application, Kaggle/HF setup | `python -m worldbench run` scores a trivial pipeline end to end |
+| **1: Baseline agent** | Off-the-shelf models, no training: grounding → plan → image→3D → critic → glTF | First WorldBench score; first 1k critic verdicts stored |
+| **2: Shape language** | Spartan DSL, Blender compiler, kit-part library, synthetic data factory | A full Amsterdam block compiled from programs; ≥100k synthetic program↔render pairs |
+| **3: Critic** | Fine-tune a VLM on verdicts and human labels | ≥85% agreement with human pairwise judgments on held-out data |
+| **4: Program writer** | SFT on synthetic + accepted programs, then GRPO with critic reward | Beats the Phase 1 baseline on WorldBench |
+| **5: Full packs** | PBR material LoRA, hero-asset cleanup path, assembler, Godot export | One-shot district pack from a `.pbf` |
+| **6+: Flywheel** | Continuous self-improvement, new regions, interiors, characters, Unity/Unreal exporters | WorldBench score keeps rising |
+
+## Phase 0 checklist
+
+- [x] Repo, licence, architecture, model stack, WorldBench spec, compute plan
+- [ ] WorldBench task `eu-ams-jordaan-01`: bbox, OSM extract, 3D BAG tiles, Mapillary image list
+- [ ] `worldbench` runner skeleton and hard metrics (mesh validity, UVs, budget, scale, Godot import)
+- [ ] Job queue and `local`/`kaggle` backends
+- [ ] HF Hub org/repos for checkpoints and datasets
+- [ ] TRC application submitted
+- [ ] Blender 4.x headless installed locally (CPU)

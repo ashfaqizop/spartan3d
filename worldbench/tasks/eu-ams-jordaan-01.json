@@ -1,0 +1,22 @@
+{
+  "id": "eu-ams-jordaan-01",
+  "benchmark": "wb-v0",
+  "type": "region",
+  "split": "dev",
+  "title": "Amsterdam, Jordaan: canal block",
+  "bbox_wgs84": { "south": 52.3740, "west": 4.8800, "north": 52.3768, "east": 4.8846 },
+  "note": "Approx. 310 x 310 m around Prinsengracht / Bloemgracht. Bbox to be confirmed against 3D BAG tile coverage in Phase 0.",
+  "inputs": {
+    "osm": "extract from Geofabrik noord-holland-latest.osm.pbf, clipped to bbox",
+    "prompt": "A game-ready, realistic Amsterdam canal neighbourhood at street level."
+  },
+  "ground_truth": {
+    "buildings_3d": "3D BAG LoD2.2 (CityJSON), tiles covering bbox",
+    "street_photos": "Mapillary images inside bbox, with camera pose, capped at 300"
+  },
+  "budgets": {
+    "lod0_tris_per_building": 20000,
+    "texel_density_px_per_m": 512,
+    "max_gpu_hours": 8
+  }
+}

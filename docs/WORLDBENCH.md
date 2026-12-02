@@ -1,0 +1,68 @@
+# WorldBench
+
+WorldBench is a fixed benchmark. Every pipeline change and every checkpoint is scored with one command:
+
+```
+python -m worldbench run --pipeline <name> --tasks all
+```
+
+A change is promoted only if the **WorldBench score** improves and no hard metric gets worse.
+
+## Task types
+
+| Type | Input | Ground truth |
+|---|---|---|
+| `region` | OSM bbox (about 300 × 300 m) | **3D BAG** LoD2 building models (NL), Mapillary photos |
+| `asset` | Text prompt + reference photos | Human-curated reference set |
+| `style` | Prompt + style bible | Pairwise consistency across the pack |
+
+## First region: Amsterdam
+
+Why Amsterdam:
+- Excellent OSM coverage.
+- Dense Mapillary coverage.
+- **3D BAG** provides open, measured LoD2 models of every Dutch building, so we have real geometric ground truth.
+
+The first task is `eu-ams-jordaan-01`, a block in the Jordaan with canal houses, gables, shop fronts, bridges and street furniture. See `worldbench/tasks/`.
+
+## Metrics
+
+### Hard metrics (pass/fail per asset, reported as rates)
+
+- **Valid mesh:** non-manifold edges ≤ tolerance; no degenerate faces.
+- **UV quality:** no overlap outside mirrored islands; stretch < threshold.
+- **Polygon and texture budget:** within the Style Bible's LOD tiers.
+- **Scale:** within ±10% of Region Profile or ground-truth dimensions.
+- **Engine import:** loads in Godot 4 headless without errors.
+
+### Accuracy (region tasks)
+
+- **Footprint IoU** against OSM and 3D BAG.
+- **Height error** (m) against 3D BAG.
+- **Roof-shape accuracy** against 3D BAG LoD2 roof types.
+- **Visual fidelity:** SigLIP / DINOv2 similarity between street-level renders and Mapillary photos taken at the same position and heading.
+
+### Quality
+
+- **Critic score:** the frozen reference critic. It is versioned and changes only with a new benchmark version.
+- **Style consistency:** pairwise embedding variance across the pack.
+- **Human Elo:** blind A/B votes on rendered turntables. Run periodically, not on every change.
+
+### Cost
+
+- GPU-hours per pack.
+- Wall-clock time.
+- Retries per asset.
+
+## Score
+
+```
+WorldBench = hard_pass_rate × (0.35·accuracy + 0.35·quality + 0.20·visual + 0.10·consistency)
+```
+
+Weights are fixed per benchmark version (`wb-v0`, `wb-v1`, …). Results are never compared across versions.
+
+## Anti-overfitting
+
+- A **held-out split** of regions and prompts is run only at milestone checkpoints.
+- Training data must never include held-out bboxes. The data pipeline checks this.
