@@ -27,7 +27,7 @@ The first task is `eu-ams-jordaan-01`, a block in the Jordaan with canal houses,
 
 ## Metrics
 
-### Hard metrics (pass/fail per asset, reported as rates)
+### Hard metrics (pass/fail per asset, reported as rates; Godot import is pack-level)
 
 - **Valid mesh:** non-manifold edges ≤ tolerance; no degenerate faces.
 - **UV quality:** no overlap outside mirrored islands; stretch < threshold.
@@ -40,7 +40,12 @@ The first task is `eu-ams-jordaan-01`, a block in the Jordaan with canal houses,
 - **Footprint IoU** against OSM and 3D BAG.
 - **Height error** (m) against 3D BAG.
 - **Roof-shape accuracy** against 3D BAG LoD2 roof types.
-- **Visual fidelity:** SigLIP / DINOv2 similarity between street-level renders and Mapillary photos taken at the same position and heading.
+- **Visual fidelity, part A (`visual_geom`, implemented):**
+  - At each held-out photo pose, depth is ray-cast through the pack and through the 3D BAG ground truth.
+  - Eye height is 1.6 m and the horizontal field of view is 70°.
+  - Score = 0.5 × silhouette IoU + 0.5 × depth agreement (within 15%).
+  - It is geometric only, so texture tricks can't game it.
+- **Visual fidelity, part B (planned):** SigLIP / DINOv2 similarity between textured renders and the real photos. It runs as a GPU job once packs carry textures.
 
 ### Quality
 
@@ -62,12 +67,12 @@ WorldBench = hard_pass_rate × (0.35·accuracy + 0.35·quality + 0.20·visual + 
 
 Weights are fixed per benchmark version (`wb-v0`, `wb-v1`, …). Results are never compared across versions.
 
-## Baselines (wb-v0, geometry components only)
+## Baselines (wb-v0: accuracy + visual_geom implemented)
 
-| Pipeline | Task | score_partial | hard pass | footprint IoU | height (MAE) | roof acc |
-|---|---|---|---|---|---|---|
-| `extrude` (no AI) | eu-ams-jordaan-01 | **0.620** | 1.000 | 0.948 | 0.878 (0.74 m) | 0.034 |
-| `extrude` (no AI) | eu-ams-jordaan-01-stripped | **0.441** | 1.000 | 0.948 | 0.340 (4.13 m) | 0.034 |
+| Pipeline | Task | score_partial | hard pass | footprint IoU | height (MAE) | roof acc | visual_geom | Godot |
+|---|---|---|---|---|---|---|---|---|
+| `extrude` (no AI) | eu-ams-jordaan-01 | **0.681** | 1.000 | 0.948 | 0.878 (0.74 m) | 0.034 | 0.787 | ✓ |
+| `extrude` (no AI) | eu-ams-jordaan-01-stripped | **0.539** | 1.000 | 0.948 | 0.340 (4.13 m) | 0.034 | 0.711 | ✓ |
 
 ### Notes
 

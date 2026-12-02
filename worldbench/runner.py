@@ -38,7 +38,11 @@ def _git_rev() -> str:
 def score_run(name: str, task: Task) -> dict:
     out = task.run_dir(name)
     gt = json.loads((task.data_dir / "gt.json").read_text(encoding="utf-8"))
-    res = score(load_pack(out / "pack.glb"), gt, task.raw.get("budgets", {}))
+    from .visual import visual_score
+
+    vis = visual_score(out / "pack.glb", task.data_dir, out)
+    res = score(load_pack(out / "pack.glb"), gt, task.raw.get("budgets", {}), visual=vis.get("visual_geom"))
+    res["visual_detail"] = {k: v for k, v in vis.items() if k != "per_pose"}
     try:
         from .godot_check import check_pack
 
@@ -61,6 +65,6 @@ def score_run(name: str, task: Task) -> dict:
     print(
         f"score_partial={res['score_partial']:.4f}  hard_pass={res['hard_pass_rate']:.3f}  "
         f"IoU={d['footprint_iou']:.3f}  height={d['height_score']:.3f} (MAE {d['height_mae_m_matched']} m)  "
-        f"roof={d['roof_acc']:.3f}  matched {d['matched']}/{d['gt_buildings']}  godot={res['engine_import'].get('ok')}"
+        f"roof={d['roof_acc']:.3f}  visual={res['components']['visual']}  matched {d['matched']}/{d['gt_buildings']}  godot={res['engine_import'].get('ok')}"
     )
     return res

@@ -193,7 +193,7 @@ def header(logo_b64: str) -> str:
         f'<text x="304" y="240" font-family="{MONO}" font-size="16" fill="{MUTED}">open · self-improving · 3D as code · trained on free compute</text>'
         f'<rect x="304" y="262" width="168" height="30" rx="15" fill="{RED}" fill-opacity=".18" stroke="{RED_HI}" stroke-opacity=".6"/>'
         f'<circle class="cur" cx="322" cy="277" r="5" fill="{RED_HI}"/>'
-        f'<text x="336" y="282" font-family="{MONO}" font-size="14" fill="{CREAM}">phase 0 · building</text></g>',
+        f'<text x="336" y="282" font-family="{MONO}" font-size="14" fill="{CREAM}">phase 1 · building</text></g>',
         # city
         city(1080, 104, 12),
         # critic scan line over city

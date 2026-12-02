@@ -2,7 +2,7 @@
 
 <p align="center">
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-C0172A?style=for-the-badge" alt="License: Apache-2.0"></a>
-<a href="docs/ROADMAP.md"><img src="https://img.shields.io/badge/status-phase_0-F4E9CF?style=for-the-badge&amp;labelColor=0B0E14" alt="Status: phase 0"></a>
+<a href="docs/ROADMAP.md"><img src="https://img.shields.io/badge/status-phase_1-F4E9CF?style=for-the-badge&amp;labelColor=0B0E14" alt="Status: phase 1"></a>
 <img src="https://img.shields.io/badge/output-glTF_%2B_Godot_4-16B57F?style=for-the-badge" alt="Output: glTF + Godot 4">
 <img src="https://img.shields.io/badge/compute-100%25_free-FF3B4E?style=for-the-badge" alt="Compute: 100% free">
 <a href="https://github.com/ashfaqizop/spartan3d/stargazers"><img src="https://img.shields.io/github/stars/ashfaqizop/spartan3d?style=for-the-badge&amp;logo=github&amp;color=F5B83D" alt="Stars"></a>
@@ -78,7 +78,7 @@ The first task is a canal block in **Amsterdam's Jordaan**. It is scored against
 ```bash
 python -m worldbench fetch                 # OSM + 3D BAG ground truth
 python -m worldbench gt                    # 320 buildings, 26k LoD2.2 triangles
-python -m worldbench run --pipeline extrude   # score the no-AI baseline
+python -m worldbench run --pipeline extrude   # score the no-AI baseline: 0.681
 ```
 
 The scores cover:
@@ -96,8 +96,8 @@ The no-AI `extrude` baseline is the floor that every model has to beat. Full spe
 
 | | Phase | Goal |
 |---|---|---|
-| 🔨 | **0: Foundations** | WorldBench, ground-truth pipeline, free-compute job queue |
-| ⏳ | **1: Baseline agent** | Off-the-shelf models with no training, to get the first score |
+| ✅ | **0: Foundations** | WorldBench (3D BAG + Mapillary + Godot), Blender tools, free-compute job queue |
+| 🔨 | **1: Baseline agent** | Off-the-shelf models with no training, to get the first score |
 | ⏳ | **2: Shape language** | DSL, Blender compiler, synthetic data factory |
 | ⏳ | **3: Critic** | VLM fine-tuned to judge game assets |
 | ⏳ | **4: Program writer** | SFT, then GRPO with critic reward |

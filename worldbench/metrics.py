@@ -74,7 +74,7 @@ def hard_checks(a: Asset, budgets: dict) -> dict:
     return checks
 
 
-def score(assets: list[Asset], gt: dict, budgets: dict) -> dict:
+def score(assets: list[Asset], gt: dict, budgets: dict, visual: float | None = None) -> dict:
     bld = [a for a in assets if a.kind == "building"]
     hard = [hard_checks(a, budgets) for a in assets]
     hard_pass = sum(h["pass"] for h in hard) / max(len(hard), 1)
@@ -119,7 +119,7 @@ def score(assets: list[Asset], gt: dict, budgets: dict) -> dict:
     accuracy = (iou + height_score + roof_acc) / 3
 
     weights = {"accuracy": 0.35, "quality": 0.35, "visual": 0.20, "consistency": 0.10}
-    comps = {"accuracy": accuracy, "quality": None, "visual": None, "consistency": None}
+    comps = {"accuracy": accuracy, "quality": None, "visual": visual, "consistency": None}
     avail = {k: v for k, v in comps.items() if v is not None}
     wsum = sum(weights[k] for k in avail)
     partial = hard_pass * sum(weights[k] * v for k, v in avail.items()) / wsum
