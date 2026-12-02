@@ -1,0 +1,24 @@
+[project]
+name = "spartan3d"
+version = "0.0.1"
+description = "Open, self-improving 3D world model for game developers"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=2",
+  "shapely>=2.1",
+  "pyproj>=3.6",
+  "trimesh>=4",
+  "requests>=2.31",
+  "pygltflib>=1.16",
+  "scipy>=1.13",
+  "networkx>=3",
+  "mapbox-earcut>=1.0",
+]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["spartan3d*", "worldbench*"]

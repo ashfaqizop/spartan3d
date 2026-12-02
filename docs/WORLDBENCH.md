@@ -62,6 +62,22 @@ WorldBench = hard_pass_rate × (0.35·accuracy + 0.35·quality + 0.20·visual + 
 
 Weights are fixed per benchmark version (`wb-v0`, `wb-v1`, …). Results are never compared across versions.
 
+## Baselines (wb-v0, geometry components only)
+
+| Pipeline | Task | score_partial | hard pass | footprint IoU | height (MAE) | roof acc |
+|---|---|---|---|---|---|---|
+| `extrude` (no AI) | eu-ams-jordaan-01 | **0.620** | 1.000 | 0.948 | 0.878 (0.74 m) | 0.034 |
+
+### Notes
+
+- **Heights in Dutch OSM are mostly imported** from official data (483 of 539 buildings carry a `height` tag), so height is nearly free on this task. A `stripped` input variant that removes `height`, `building:levels` and `roof:*` tags will test whether a model can infer them.
+- **Roofs are the main gap.** 507 of 528 ground-truth buildings have slanted roofs; the flat-box baseline scores 3%.
+
+## Implementation notes
+
+- **RD New conversion:** 3D BAG is in RD New. Converting it needs an explicit Bessel datum shift (`worldbench.task.RD_NEW`). pyproj's default can fall back silently to a transform that is about 110 m off.
+- **3D BAG paging:** the API's `limit` counts CityObjects and `offset` is 1-based, so `worldbench.fetch` pages manually and deduplicates by id.
+
 ## Anti-overfitting
 
 - A **held-out split** of regions and prompts is run only at milestone checkpoints.

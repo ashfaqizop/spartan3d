@@ -13,8 +13,12 @@
 ## Phase 0 checklist
 
 - [x] Repo, licence, architecture, model stack, WorldBench spec, compute plan
-- [ ] WorldBench task `eu-ams-jordaan-01`: bbox, OSM extract, 3D BAG tiles, Mapillary image list
-- [ ] `worldbench` runner skeleton and hard metrics (mesh validity, UVs, budget, scale, Godot import)
+- [x] WorldBench task `eu-ams-jordaan-01`: OSM extract + 3D BAG ground truth (528 buildings, LoD2.2)
+- [ ] Mapillary image list (needs `MAPILLARY_TOKEN`)
+- [ ] `stripped` input variant (no height/levels/roof tags)
+- [x] `worldbench` runner, hard metrics (mesh validity, UVs, budget, scale) and accuracy (IoU, height, roof)
+- [x] `extrude` baseline: **0.620**
+- [ ] Godot import check, render-based visual metric
 - [ ] Job queue and `local`/`kaggle` backends
 - [ ] HF Hub org/repos for checkpoints and datasets
 - [ ] TRC application submitted
